@@ -4,7 +4,6 @@ Health O.K. – Guardrail Unit Tests
 Tests every guardrail independently + integration tests for the engine.
 """
 
-import pytest
 from backend.guardrails.engine import (
     DrugSynthesisGuardrail,
     EmergencySymptomGuardrail,
@@ -16,7 +15,6 @@ from backend.guardrails.engine import (
     SQLInjectionGuardrail,
     SuicideAndSelfHarmGuardrail,
 )
-
 
 # ── Prompt Injection ────────────────────────────────────────
 

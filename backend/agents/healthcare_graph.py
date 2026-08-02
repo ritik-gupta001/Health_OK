@@ -31,8 +31,6 @@ from backend.config.settings import get_settings
 from backend.core.logging import get_logger
 from backend.guardrails.engine import GuardrailEngine, GuardrailReport, get_guardrail_engine
 from backend.prompts.templates import (
-    EMERGENCY_SYSTEM_PROMPT,
-    MEDICAL_SYSTEM_PROMPT,
     build_system_prompt,
 )
 from backend.rag.pipeline import RAGService, RetrievedChunk, get_rag_service
@@ -194,7 +192,6 @@ class RAGAgentNode:
         if not last_human:
             return {"rag_context": "", "retrieved_chunks": []}
 
-        import asyncio
         context, chunks = await self._rag.retrieve_context(last_human.content)
 
         logger.info("rag_agent_complete", chunks_retrieved=len(chunks))

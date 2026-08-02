@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import secrets
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from jose import JWTError, jwt
 from passlib.context import CryptContext
@@ -49,7 +49,7 @@ def create_access_token(
 ) -> str:
     """
     Create a signed JWT access token.
-    
+
     :param subject: Usually user UUID as string.
     :param role: User role string for RBAC.
     :param expires_delta: Custom TTL; defaults to settings value.
@@ -57,12 +57,12 @@ def create_access_token(
     delta = expires_delta or timedelta(
         minutes=settings.jwt.access_token_expire_minutes
     )
-    expire = datetime.now(timezone.utc) + delta
+    expire = datetime.now(UTC) + delta
     payload = {
         "sub": subject,
         "role": role,
         "exp": expire,
-        "iat": datetime.now(timezone.utc),
+        "iat": datetime.now(UTC),
         "jti": str(uuid.uuid4()),   # Unique token ID for revocation
         "type": "access",
     }
@@ -76,7 +76,7 @@ def create_access_token(
 def create_refresh_token() -> tuple[str, str]:
     """
     Create a cryptographically secure refresh token.
-    
+
     Returns:
         (raw_token, sha256_hash) — store only the hash in the DB.
     """

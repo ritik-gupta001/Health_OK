@@ -82,7 +82,6 @@ const BiomarkerCard: React.FC<{ b: BiomarkerResult }> = ({ b }) => {
 
 const ReportsPage: React.FC = () => {
     const [uploadState, setUploadState] = useState<'idle' | 'uploading' | 'analyzing' | 'done' | 'error'>('idle')
-    const [reportId, setReportId] = useState<string | null>(null)
     const [analysis, setAnalysis] = useState<AnalysisResult | null>(null)
     const [fileName, setFileName] = useState('')
 
@@ -96,7 +95,6 @@ const ReportsPage: React.FC = () => {
         try {
             const { data } = await reportsAPI.upload(file)
             const id = data.data.report_id
-            setReportId(id)
             setUploadState('analyzing')
             toast.success('Report uploaded! Analyzing…')
 

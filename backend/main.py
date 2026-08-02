@@ -12,7 +12,6 @@ Production-grade FastAPI app with:
 
 from __future__ import annotations
 
-import time
 from contextlib import asynccontextmanager
 
 import uvicorn
@@ -20,7 +19,13 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from backend.api.routers import admin_router, auth_router, chat_router, health_router, reports_router
+from backend.api.routers import (
+    admin_router,
+    auth_router,
+    chat_router,
+    health_router,
+    reports_router,
+)
 from backend.config.settings import get_settings
 from backend.core.logging import configure_logging, get_logger
 from backend.middleware.middleware import (

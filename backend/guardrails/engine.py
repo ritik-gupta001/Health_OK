@@ -413,7 +413,7 @@ class GuardrailEngine:
     """
     Runs all registered guardrails in order.
     Follows the Strategy Pattern — guardrails are injected, not hardcoded.
-    
+
     Pipeline:
       1. Input guardrails (safety, injection, SQL)
       2. Medical guardrails (emergency, dosage)

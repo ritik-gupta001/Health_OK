@@ -1,10 +1,10 @@
 import React from 'react'
 import { Routes, Route, Navigate, NavLink, useNavigate } from 'react-router-dom'
 import {
-    MessageSquare, FileText, Activity, Settings,
-    Shield, LogOut, Heart, ChevronRight, BarChart3, Menu,
+    MessageSquare, FileText, Activity,
+    Shield, LogOut, Heart, BarChart3,
 } from 'lucide-react'
-import { useAuthStore, useUIStore } from './store'
+import { useAuthStore } from './store'
 import LoginPage from './pages/LoginPage'
 import ChatPage from './pages/ChatPage'
 import DashboardPage from './pages/DashboardPage'

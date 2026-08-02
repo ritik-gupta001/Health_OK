@@ -14,8 +14,8 @@ from jose import JWTError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.core.database import get_db_session
-from backend.core.security import decode_access_token
 from backend.core.logging import set_user_id
+from backend.core.security import decode_access_token
 
 _bearer = HTTPBearer(auto_error=True)
 
@@ -42,7 +42,7 @@ async def get_current_user_payload(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=f"Token validation failed: {str(exc)}",
             headers={"WWW-Authenticate": "Bearer"},
-        )
+        ) from exc
 
 
 async def require_admin(

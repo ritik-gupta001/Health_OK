@@ -11,7 +11,6 @@ from __future__ import annotations
 
 from typing import Any
 
-
 # ---------------------------------------------------------------------------
 # Core System Prompt
 # ---------------------------------------------------------------------------
@@ -98,7 +97,7 @@ def build_system_prompt(
 ) -> str:
     """
     Constructs the full system prompt by injecting patient memory and RAG context.
-    
+
     :param patient_context: Patient profile data (allergies, conditions, medications)
     :param rag_context: Retrieved medical knowledge from ChromaDB
     """

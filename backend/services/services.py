@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from langchain_core.messages import HumanMessage
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -21,15 +21,14 @@ from backend.core.security import (
     create_access_token,
     create_refresh_token,
     hash_password,
-    hash_refresh_token,
     verify_password,
 )
 from backend.models.domain import (
     Conversation,
     ConversationStatus,
     GuardrailEvent,
-    GuardrailType,
     GuardrailSeverity,
+    GuardrailType,
     MedicalReport,
     Message,
     MessageRole,
@@ -67,13 +66,13 @@ class AuthService:
         from sqlalchemy import select
 
         # Check duplicate email
-        stmt = select(User).where(User.email == request.email, User.is_deleted == False)
+        stmt = select(User).where(User.email == request.email, User.is_deleted is False)
         existing = (await self._db.execute(stmt)).scalar_one_or_none()
         if existing:
             raise ValueError(f"Email '{request.email}' is already registered")
 
         # Check duplicate username
-        stmt2 = select(User).where(User.username == request.username, User.is_deleted == False)
+        stmt2 = select(User).where(User.username == request.username, User.is_deleted is False)
         if (await self._db.execute(stmt2)).scalar_one_or_none():
             raise ValueError(f"Username '{request.username}' is already taken")
 
@@ -91,7 +90,7 @@ class AuthService:
     async def login(self, email: str, password: str) -> TokenResponse:
         from sqlalchemy import select
 
-        stmt = select(User).where(User.email == email, User.is_deleted == False)
+        stmt = select(User).where(User.email == email, User.is_deleted is False)
         user = (await self._db.execute(stmt)).scalar_one_or_none()
 
         if not user or not verify_password(password, user.hashed_password):
@@ -110,11 +109,11 @@ class AuthService:
         token_record = RefreshToken(
             user_id=user.id,
             token_hash=refresh_hash,
-            expires_at=datetime.now(timezone.utc)
+            expires_at=datetime.now(UTC)
             + timedelta(days=settings.jwt.refresh_token_expire_days),
         )
         self._db.add(token_record)
-        user.last_login_at = datetime.now(timezone.utc)
+        user.last_login_at = datetime.now(UTC)
 
         logger.info("user_logged_in", user_id=str(user.id))
         return TokenResponse(
@@ -148,7 +147,7 @@ class ChatService:
         patient_context: dict | None = None,
     ) -> ChatResponse:
         import time
-        from sqlalchemy import select
+
 
         # 1. Get or create conversation
         conversation = await self._get_or_create_conversation(
@@ -307,8 +306,8 @@ class MedicalReportService:
 
     async def analyze_report(self, report_id: uuid.UUID) -> MedicalReport:
         """Trigger async analysis of an uploaded medical report."""
+
         from sqlalchemy import select
-        import json
 
         stmt = select(MedicalReport).where(MedicalReport.id == report_id)
         report = (await self._db.execute(stmt)).scalar_one_or_none()
@@ -350,6 +349,7 @@ class MedicalReportService:
     async def _ai_analyze(self, text: str) -> dict:
         """Send extracted text to LLM for structured analysis."""
         from langchain_openai import ChatOpenAI
+
         from backend.prompts.templates import build_report_analysis_prompt
 
         llm = ChatOpenAI(

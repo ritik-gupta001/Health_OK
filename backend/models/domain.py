@@ -5,8 +5,8 @@ All tables follow clean naming conventions.
 TimestampMixin and SoftDeleteMixin are reused via multiple inheritance.
 """
 
+import enum
 import uuid
-from datetime import datetime
 
 from sqlalchemy import (
     Boolean,
@@ -22,7 +22,6 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, relationship
-import enum
 
 
 class Base(DeclarativeBase):

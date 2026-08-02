@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import {
     Users, MessageSquare, Shield, AlertTriangle,
-    TrendingUp, Activity, Server, Loader2, RefreshCw,
+    Server, Loader2, RefreshCw,
 } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import toast from 'react-hot-toast'
@@ -164,7 +164,7 @@ const AdminPage: React.FC = () => {
                                 </tr>
                             </thead>
                             <tbody>
-                                {events.slice(0, 20).map((e, i) => (
+                                {events.slice(0, 20).map((e) => (
                                     <tr key={e.id} style={{ borderBottom: '1px solid var(--c-border)', transition: 'background 0.15s' }}
                                         onMouseEnter={ev => (ev.currentTarget.style.background = 'var(--c-bg-hover)')}
                                         onMouseLeave={ev => (ev.currentTarget.style.background = 'transparent')}

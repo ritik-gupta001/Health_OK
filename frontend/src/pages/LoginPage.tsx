@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Shield, Eye, EyeOff, Loader2, Heart } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { authAPI } from '../lib/api'

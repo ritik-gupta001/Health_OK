@@ -7,22 +7,19 @@ All routers follow REST conventions under /api/v1/
 from __future__ import annotations
 
 import uuid
-from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import APIRouter, File, HTTPException, UploadFile, status
 
-from backend.api.dependencies import CurrentUser, DBSession
+from backend.api.dependencies import AdminUser, CurrentUser, DBSession
 from backend.core.logging import get_logger
 from backend.schemas.schemas import (
     APIResponse,
     ChatRequest,
     ChatResponse,
-    PatientProfileUpdate,
     ReportAnalysisResponse,
     TokenResponse,
-    UserRegisterRequest,
     UserLoginRequest,
+    UserRegisterRequest,
     UserResponse,
     VitalRecordCreate,
     VitalRecordResponse,
@@ -56,7 +53,7 @@ async def register(request: UserRegisterRequest, db: DBSession) -> APIResponse:
             data={"user_id": str(user.id)},
         )
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
 
 
 @auth_router.post(
@@ -74,7 +71,7 @@ async def login(request: UserLoginRequest, db: DBSession) -> TokenResponse:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=str(exc),
             headers={"WWW-Authenticate": "Bearer"},
-        )
+        ) from exc
 
 
 @auth_router.get(
@@ -85,10 +82,11 @@ async def login(request: UserLoginRequest, db: DBSession) -> TokenResponse:
 async def get_me(current_user: CurrentUser, db: DBSession) -> UserResponse:
     """Return the currently authenticated user's profile."""
     from sqlalchemy import select
+
     from backend.models.domain import User
 
     user_id = current_user["sub"]
-    stmt = select(User).where(User.id == uuid.UUID(user_id), User.is_deleted == False)
+    stmt = select(User).where(User.id == uuid.UUID(user_id), User.is_deleted is False)
     user = (await db.execute(stmt)).scalar_one_or_none()
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
@@ -127,6 +125,7 @@ async def chat(
 async def list_conversations(current_user: CurrentUser, db: DBSession) -> list[dict]:
     """Return all conversations for the authenticated user."""
     from sqlalchemy import select
+
     from backend.models.domain import Conversation
 
     stmt = (
@@ -170,6 +169,7 @@ async def upload_report(
     Supported formats: PDF
     """
     import os
+
     import aiofiles
 
     if file.content_type not in ("application/pdf",):
@@ -229,6 +229,7 @@ async def get_report(
 ) -> ReportAnalysisResponse:
     """Retrieve the AI analysis results for a specific report."""
     from sqlalchemy import select
+
     from backend.models.domain import MedicalReport
 
     stmt = select(MedicalReport).where(
@@ -262,6 +263,7 @@ async def record_vital(
 ) -> VitalRecordResponse:
     """Record a new vital sign entry (BP, glucose, weight, etc.)."""
     from sqlalchemy import select
+
     from backend.models.domain import PatientProfile, VitalRecord
 
     stmt = select(PatientProfile).where(
@@ -292,6 +294,7 @@ async def get_vitals(
 ) -> list[VitalRecordResponse]:
     """Return the last N vital records for the authenticated patient."""
     from sqlalchemy import select
+
     from backend.models.domain import PatientProfile, VitalRecord
 
     stmt = (
@@ -309,8 +312,6 @@ async def get_vitals(
 # Admin Router
 # ---------------------------------------------------------------------------
 
-from backend.api.dependencies import AdminUser
-
 admin_router = APIRouter(prefix="/admin", tags=["Admin"])
 
 
@@ -325,6 +326,7 @@ async def get_guardrail_events(
 ) -> list[dict]:
     """Admin-only: view recent guardrail trigger events for safety monitoring."""
     from sqlalchemy import select
+
     from backend.models.domain import GuardrailEvent
 
     stmt = (
@@ -352,13 +354,14 @@ async def get_guardrail_events(
 async def get_stats(admin: AdminUser, db: DBSession) -> dict:
     """Return high-level platform statistics for the admin dashboard."""
     from sqlalchemy import func, select
+
     from backend.models.domain import GuardrailEvent, Message, User
 
     user_count = (await db.execute(select(func.count(User.id)))).scalar() or 0
     msg_count = (await db.execute(select(func.count(Message.id)))).scalar() or 0
     guardrail_count = (
         await db.execute(
-            select(func.count(GuardrailEvent.id)).where(GuardrailEvent.triggered == True)
+            select(func.count(GuardrailEvent.id)).where(GuardrailEvent.triggered is True)
         )
     ).scalar() or 0
 
