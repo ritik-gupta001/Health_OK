@@ -12,7 +12,6 @@ from typing import Any
 
 from pydantic import BaseModel, EmailStr, Field, SecretStr, field_validator
 
-
 # ---------------------------------------------------------------------------
 # Auth Schemas
 # ---------------------------------------------------------------------------

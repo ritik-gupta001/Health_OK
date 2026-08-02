@@ -137,7 +137,7 @@ class RAGService:
     ) -> tuple[str, list[RetrievedChunk]]:
         """
         Retrieve relevant medical context for a query.
-        
+
         Returns:
             (formatted_context_string, source_chunks)
         """

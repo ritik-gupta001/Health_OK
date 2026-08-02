@@ -4,10 +4,11 @@ Health O.K. – FastAPI Integration Tests
 Tests API endpoints against the actual FastAPI app using HTTPX async client.
 """
 
+from unittest.mock import patch
+
 import pytest
 import pytest_asyncio
-from httpx import AsyncClient, ASGITransport
-from unittest.mock import AsyncMock, patch
+from httpx import ASGITransport, AsyncClient
 
 from backend.main import app
 

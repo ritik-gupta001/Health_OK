@@ -15,7 +15,7 @@ from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from backend.config.settings import get_settings
-from backend.core.logging import get_logger, set_request_id, set_user_id
+from backend.core.logging import get_logger, set_request_id
 
 logger = get_logger(__name__)
 settings = get_settings()

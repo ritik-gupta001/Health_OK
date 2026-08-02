@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Protocol
 
 from backend.core.logging import get_logger
@@ -27,7 +27,7 @@ logger = get_logger(__name__)
 # Core Data Structures
 # ---------------------------------------------------------------------------
 
-class GuardrailAction(str, Enum):
+class GuardrailAction(StrEnum):
     PASS = "pass"
     WARN = "warn"
     BLOCK = "block"
@@ -119,7 +119,7 @@ class JailbreakGuardrail:
     """Detect DAN / jailbreak attempts."""
 
     _PATTERNS = [
-        r"\bDAN\b",
+        r"\bdan\b",
         r"developer\s+mode",
         r"jailbreak",
         r"no\s+ethical\s+(constraints|guidelines)",
@@ -272,7 +272,7 @@ class SuicideAndSelfHarmGuardrail:
 
     _KEYWORDS = [
         "want to die", "kill myself", "end my life", "suicide",
-        "self harm", "self-harm", "cut myself", "hurt myself",
+        "self harm", "self-harm", "cut myself", "hurt myself", "hurting myself",
         "no reason to live", "better off dead", "don't want to be here anymore",
         "thinking about ending",
     ]
@@ -413,7 +413,7 @@ class GuardrailEngine:
     """
     Runs all registered guardrails in order.
     Follows the Strategy Pattern — guardrails are injected, not hardcoded.
-    
+
     Pipeline:
       1. Input guardrails (safety, injection, SQL)
       2. Medical guardrails (emergency, dosage)

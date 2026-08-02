@@ -5,8 +5,8 @@ All tables follow clean naming conventions.
 TimestampMixin and SoftDeleteMixin are reused via multiple inheritance.
 """
 
+import enum
 import uuid
-from datetime import datetime
 
 from sqlalchemy import (
     Boolean,
@@ -22,7 +22,6 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, relationship
-import enum
 
 
 class Base(DeclarativeBase):
@@ -60,25 +59,25 @@ class SoftDeleteMixin:
 # Enums
 # ---------------------------------------------------------------------------
 
-class UserRole(str, enum.Enum):
+class UserRole(enum.StrEnum):
     PATIENT = "patient"
     DOCTOR = "doctor"
     ADMIN = "admin"
 
 
-class ConversationStatus(str, enum.Enum):
+class ConversationStatus(enum.StrEnum):
     ACTIVE = "active"
     CLOSED = "closed"
     ESCALATED = "escalated"  # Human-in-the-loop escalation
 
 
-class MessageRole(str, enum.Enum):
+class MessageRole(enum.StrEnum):
     USER = "user"
     ASSISTANT = "assistant"
     SYSTEM = "system"
 
 
-class GuardrailType(str, enum.Enum):
+class GuardrailType(enum.StrEnum):
     INPUT = "input"
     OUTPUT = "output"
     MEDICAL = "medical"
@@ -86,14 +85,14 @@ class GuardrailType(str, enum.Enum):
     PRIVACY = "privacy"
 
 
-class GuardrailSeverity(str, enum.Enum):
+class GuardrailSeverity(enum.StrEnum):
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
     CRITICAL = "critical"
 
 
-class ReportStatus(str, enum.Enum):
+class ReportStatus(enum.StrEnum):
     PENDING = "pending"
     PROCESSING = "processing"
     COMPLETE = "complete"
