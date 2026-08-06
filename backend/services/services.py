@@ -66,13 +66,13 @@ class AuthService:
         from sqlalchemy import select
 
         # Check duplicate email
-        stmt = select(User).where(User.email == request.email, User.is_deleted is False)
+        stmt = select(User).where(User.email == request.email, User.is_deleted.is_(False))
         existing = (await self._db.execute(stmt)).scalar_one_or_none()
         if existing:
             raise ValueError(f"Email '{request.email}' is already registered")
 
         # Check duplicate username
-        stmt2 = select(User).where(User.username == request.username, User.is_deleted is False)
+        stmt2 = select(User).where(User.username == request.username, User.is_deleted.is_(False))
         if (await self._db.execute(stmt2)).scalar_one_or_none():
             raise ValueError(f"Username '{request.username}' is already taken")
 
@@ -90,7 +90,7 @@ class AuthService:
     async def login(self, email: str, password: str) -> TokenResponse:
         from sqlalchemy import select
 
-        stmt = select(User).where(User.email == email, User.is_deleted is False)
+        stmt = select(User).where(User.email == email, User.is_deleted.is_(False))
         user = (await self._db.execute(stmt)).scalar_one_or_none()
 
         if not user or not verify_password(password, user.hashed_password):

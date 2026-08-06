@@ -11,7 +11,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class DatabaseSettings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="DB_", env_file="../.env", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="DB_", env_file=(".env", "../.env"), extra="ignore")
 
     host: str = Field(default="localhost")
     port: int = Field(default=5432)
@@ -41,7 +41,7 @@ class DatabaseSettings(BaseSettings):
 
 
 class RedisSettings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="REDIS_", env_file="../.env", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="REDIS_", env_file=(".env", "../.env"), extra="ignore")
 
     host: str = Field(default="localhost")
     port: int = Field(default=6379)
@@ -56,7 +56,7 @@ class RedisSettings(BaseSettings):
 
 
 class JWTSettings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="JWT_", env_file="../.env", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="JWT_", env_file=(".env", "../.env"), extra="ignore")
 
     secret_key: SecretStr = Field(default=SecretStr("CHANGE_ME_IN_PRODUCTION_32_CHARS_MIN"))
     algorithm: str = Field(default="HS256")
@@ -65,7 +65,7 @@ class JWTSettings(BaseSettings):
 
 
 class LLMSettings(BaseSettings):
-    model_config = SettingsConfigDict(env_file="../.env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
 
     openai_api_key: SecretStr = Field(default=SecretStr(""))
     google_api_key: SecretStr = Field(default=SecretStr(""))
@@ -80,7 +80,7 @@ class LLMSettings(BaseSettings):
 
 
 class ChromaSettings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="CHROMA_", env_file="../.env", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="CHROMA_", env_file=(".env", "../.env"), extra="ignore")
 
     host: str = Field(default="localhost")
     port: int = Field(default=8001)
@@ -89,7 +89,7 @@ class ChromaSettings(BaseSettings):
 
 
 class LangSmithSettings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="LANGSMITH_", env_file="../.env", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="LANGSMITH_", env_file=(".env", "../.env"), extra="ignore")
 
     api_key: SecretStr | None = Field(default=None)
     project: str = Field(default="health-ok")
@@ -97,7 +97,7 @@ class LangSmithSettings(BaseSettings):
 
 
 class AppSettings(BaseSettings):
-    model_config = SettingsConfigDict(env_file="../.env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
 
     app_name: str = Field(default="Health O.K.")
     app_version: str = Field(default="1.0.0")
@@ -116,6 +116,16 @@ class AppSettings(BaseSettings):
     rag_max_context_tokens: int = Field(default=4096)
     rag_top_k: int = Field(default=5)
 
+    @field_validator("allowed_origins", mode="before")
+    @classmethod
+    def parse_allowed_origins(cls, v: str | list[str]) -> list[str]:
+        if isinstance(v, str):
+            if v.startswith("[") and v.endswith("]"):
+                import json
+                return json.loads(v)
+            return [x.strip() for x in v.split(",") if x.strip()]
+        return v
+
     @field_validator("environment", mode="before")
     @classmethod
     def normalize_env(cls, v: str) -> str:
@@ -125,7 +135,7 @@ class AppSettings(BaseSettings):
 class Settings(BaseSettings):
     """Aggregated settings object — single source of truth."""
 
-    model_config = SettingsConfigDict(env_file="../.env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
 
     app: AppSettings = Field(default_factory=AppSettings)
     db: DatabaseSettings = Field(default_factory=DatabaseSettings)

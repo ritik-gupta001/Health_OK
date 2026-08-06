@@ -86,7 +86,7 @@ async def get_me(current_user: CurrentUser, db: DBSession) -> UserResponse:
     from backend.models.domain import User
 
     user_id = current_user["sub"]
-    stmt = select(User).where(User.id == uuid.UUID(user_id), User.is_deleted is False)
+    stmt = select(User).where(User.id == uuid.UUID(user_id), User.is_deleted.is_(False))
     user = (await db.execute(stmt)).scalar_one_or_none()
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
@@ -361,7 +361,7 @@ async def get_stats(admin: AdminUser, db: DBSession) -> dict:
     msg_count = (await db.execute(select(func.count(Message.id)))).scalar() or 0
     guardrail_count = (
         await db.execute(
-            select(func.count(GuardrailEvent.id)).where(GuardrailEvent.triggered is True)
+            select(func.count(GuardrailEvent.id)).where(GuardrailEvent.triggered.is_(True))
         )
     ).scalar() or 0
 
