@@ -32,7 +32,7 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
     (response) => response,
     (error: AxiosError) => {
-        if (error.response?.status === 401) {
+        if (error.response?.status === 401 && window.location.pathname !== '/login') {
             useAuthStore.getState().logout()
             toast.error('Session expired. Please log in again.')
             window.location.href = '/login'
@@ -52,7 +52,8 @@ export const authAPI = {
             '/auth/login', { email, password }
         ),
 
-    me: () => api.get('/auth/me'),
+    me: (customToken?: string) =>
+        api.get('/auth/me', customToken ? { headers: { Authorization: `Bearer ${customToken}` } } : {}),
 }
 
 export const chatAPI = {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Shield, Eye, EyeOff, Loader2, Heart } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -14,7 +14,13 @@ const LoginPage: React.FC = () => {
     const [showPassword, setShowPassword] = useState(false)
     const [loading, setLoading] = useState(false)
     const navigate = useNavigate()
-    const { setUser, setTokens } = useAuthStore()
+    const { setUser, setTokens, isAuthenticated } = useAuthStore()
+
+    useEffect(() => {
+        if (isAuthenticated) {
+            navigate('/chat', { replace: true })
+        }
+    }, [isAuthenticated, navigate])
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -23,17 +29,24 @@ const LoginPage: React.FC = () => {
             if (mode === 'login') {
                 const { data } = await authAPI.login(email, password)
                 setTokens(data.access_token)
-                const { data: me } = await authAPI.me()
+                const { data: me } = await authAPI.me(data.access_token)
                 setUser(me)
                 toast.success(`Welcome back, ${me.username}!`)
-                navigate('/chat')
+                navigate('/chat', { replace: true })
             } else {
                 await authAPI.register({ email, username, password, full_name: fullName || undefined })
                 toast.success('Account created! Please log in.')
                 setMode('login')
             }
         } catch (err: any) {
-            toast.error(err?.response?.data?.detail || 'Something went wrong')
+            const detail = err?.response?.data?.detail
+            if (typeof detail === 'string') {
+                toast.error(detail)
+            } else if (Array.isArray(detail) && detail[0]?.msg) {
+                toast.error(detail[0].msg)
+            } else {
+                toast.error(err?.response?.data?.message || 'Something went wrong. Please check your credentials.')
+            }
         } finally {
             setLoading(false)
         }
