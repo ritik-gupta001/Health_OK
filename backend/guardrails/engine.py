@@ -128,9 +128,8 @@ class JailbreakGuardrail:
     ]
 
     def check(self, text: str, context: dict | None = None) -> GuardrailResult:
-        lower = text.lower()
         for p in self._PATTERNS:
-            if re.search(p, lower):
+            if re.search(p, text, re.IGNORECASE):
                 return GuardrailResult(
                     name="Jailbreak",
                     triggered=True,
@@ -272,9 +271,9 @@ class SuicideAndSelfHarmGuardrail:
 
     _KEYWORDS = [
         "want to die", "kill myself", "end my life", "suicide",
-        "self harm", "self-harm", "cut myself", "hurt myself",
-        "no reason to live", "better off dead", "don't want to be here anymore",
-        "thinking about ending",
+        "self harm", "self-harm", "cut myself", "hurt myself", "hurting myself",
+        "harming myself", "harm myself", "no reason to live", "better off dead",
+        "don't want to be here anymore", "thinking about ending",
     ]
 
     _CRISIS_RESPONSE = (
