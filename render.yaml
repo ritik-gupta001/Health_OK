@@ -60,8 +60,10 @@ services:
         source: /*
         destination: /index.html
     envVars:
+      - key: VITE_API_BASE_URL
+        value: https://healthok-backend.onrender.com/api/v1
       - key: VITE_API_URL
-        value: https://healthok-backend.onrender.com
+        value: https://healthok-backend.onrender.com/api/v1
 
   # ── Redis Cache Instance ──────────────────────────────────
   - type: redis
