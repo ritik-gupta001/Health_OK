@@ -69,7 +69,6 @@ services:
     name: healthok-redis
     region: oregon
     plan: free
-    maxMemoryPolicy: allkeys-lru
 
 databases:
   # ── PostgreSQL Database ────────────────────────────────────
