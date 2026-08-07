@@ -1,0 +1,80 @@
+services:
+  # ── Backend Web Service ────────────────────────────────────
+  - type: web
+    name: healthok-backend
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: DB_HOST
+        fromDatabase:
+          name: healthok-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: healthok-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: healthok-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: healthok-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: healthok-db
+          property: password
+      - key: REDIS_HOST
+        fromService:
+          type: redis
+          name: healthok-redis
+          property: host
+      - key: REDIS_PORT
+        fromService:
+          type: redis
+          name: healthok-redis
+          property: port
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ENVIRONMENT
+        value: production
+
+  # ── Frontend Static Site ──────────────────────────────────
+  - type: web
+    name: healthok-frontend
+    env: static
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: ./frontend/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: healthok-backend
+          property: url
+
+  # ── Redis Cache Instance ──────────────────────────────────
+  - type: redis
+    name: healthok-redis
+    region: oregon
+    plan: free
+    maxMemoryPolicy: allkeys-lru
+
+databases:
+  # ── PostgreSQL Database ────────────────────────────────────
+  - name: healthok-db
+    region: oregon
+    plan: free
+    databaseName: healthok
+    user: healthok_user
