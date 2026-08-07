@@ -221,4 +221,3 @@ Health O.K. provides **health information only**, not medical diagnosis or treat
 
 ---
 
-*Built with ❤️ for patient safety — Health O.K. Platform*

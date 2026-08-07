@@ -157,6 +157,7 @@ async def get_conversation_messages(
 ) -> list[dict]:
     """Return all messages for a specific conversation of the authenticated user."""
     from sqlalchemy import select
+
     from backend.models.domain import Conversation, Message
 
     stmt = select(Conversation).where(

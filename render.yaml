@@ -6,7 +6,7 @@ services:
     region: oregon
     plan: free
     buildCommand: pip install -r backend/requirements.txt
-    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    startCommand: alembic upgrade head && uvicorn backend.main:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.0
@@ -44,6 +44,8 @@ services:
         generateValue: true
       - key: OPENAI_API_KEY
         sync: false
+      - key: ALLOWED_ORIGINS
+        value: '["*"]'
       - key: ENVIRONMENT
         value: production
 
@@ -59,10 +61,7 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_API_URL
-        fromService:
-          type: web
-          name: healthok-backend
-          property: host
+        sync: false
 
   # ── Redis Cache Instance ──────────────────────────────────
   - type: redis
