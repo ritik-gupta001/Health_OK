@@ -61,7 +61,7 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_API_URL
-        sync: false
+        value: https://healthok-backend.onrender.com
 
   # ── Redis Cache Instance ──────────────────────────────────
   - type: redis
