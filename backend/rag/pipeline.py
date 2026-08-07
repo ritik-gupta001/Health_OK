@@ -63,24 +63,32 @@ class ChromaVectorStore(VectorStore):
     """
 
     def __init__(self) -> None:
-        self._embeddings = OpenAIEmbeddings(
-            model=settings.llm.embedding_model,
-            api_key=settings.llm.openai_api_key.get_secret_value(),
-        )
-        self._client = chromadb.HttpClient(
-            host=settings.chroma.host,
-            port=settings.chroma.port,
-        )
-        self._store = Chroma(
-            client=self._client,
-            collection_name=settings.chroma.collection_name,
-            embedding_function=self._embeddings,
-        )
+        self._store = None
+        try:
+            self._embeddings = OpenAIEmbeddings(
+                model=settings.llm.embedding_model,
+                api_key=settings.llm.openai_api_key.get_secret_value(),
+            )
+            self._client = chromadb.HttpClient(
+                host=settings.chroma.host,
+                port=settings.chroma.port,
+            )
+            self._store = Chroma(
+                client=self._client,
+                collection_name=settings.chroma.collection_name,
+                embedding_function=self._embeddings,
+            )
+        except Exception as exc:
+            logger.warning("chroma_init_warning", error=str(exc))
+            self._store = None
 
     async def similarity_search(
         self, query: str, k: int = 5, filters: dict | None = None
     ) -> list[RetrievedChunk]:
         """Retrieve top-k semantically relevant document chunks."""
+        if not self._store:
+            logger.info("rag_vector_store_bypassed_or_unreachable")
+            return []
         try:
             results = await self._store.asimilarity_search_with_score(
                 query=query,

@@ -169,13 +169,8 @@ class MemoryAgentNode:
     """Node 2: Inject patient context (allergies, conditions, medications)."""
 
     def __call__(self, state: AgentState) -> dict:
-        if not state["user_id"]:
-            return {"patient_context": {}}
-
-        # In production: fetch from PatientProfile repository
-        # Here we return whatever was pre-loaded into state
-        logger.info("memory_agent_injected", user_id=state["user_id"])
-        return {}
+        logger.info("memory_agent_injected", user_id=state.get("user_id"))
+        return {"patient_context": state.get("patient_context") or {}}
 
 
 class RAGAgentNode:
@@ -372,8 +367,8 @@ class HealthcareAgentGraph:
         builder.add_node("medical_agent", MedicalAgentNode())
         builder.add_node("output_validator", OutputValidatorNode(self._engine))
         builder.add_node("emergency_handler", EmergencyHandlerNode())
-        builder.add_node("blocked_response", lambda s: {})   # No-op; state already set
-        builder.add_node("human_review_queue", lambda s: {}) # In prod: send to HITL queue
+        builder.add_node("blocked_response", lambda s: {"messages": []})
+        builder.add_node("human_review_queue", lambda s: {"requires_human_review": True})
 
         # Define edges
         builder.add_edge(START, "safety_agent")
@@ -396,12 +391,5 @@ class HealthcareAgentGraph:
         return builder.compile()
 
 
-# Singleton compiled graph
-_compiled_graph = None
-
-
 def get_agent_graph():
-    global _compiled_graph
-    if _compiled_graph is None:
-        _compiled_graph = HealthcareAgentGraph().build()
-    return _compiled_graph
+    return HealthcareAgentGraph().build()

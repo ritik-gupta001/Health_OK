@@ -146,6 +146,44 @@ async def list_conversations(current_user: CurrentUser, db: DBSession) -> list[d
     ]
 
 
+@chat_router.get(
+    "/conversations/{conversation_id}",
+    summary="Get conversation messages",
+)
+async def get_conversation_messages(
+    conversation_id: uuid.UUID,
+    current_user: CurrentUser,
+    db: DBSession,
+) -> list[dict]:
+    """Return all messages for a specific conversation of the authenticated user."""
+    from sqlalchemy import select
+    from backend.models.domain import Conversation, Message
+
+    stmt = select(Conversation).where(
+        Conversation.id == conversation_id,
+        Conversation.user_id == uuid.UUID(current_user["sub"]),
+    )
+    conv = (await db.execute(stmt)).scalar_one_or_none()
+    if not conv:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+
+    msg_stmt = (
+        select(Message)
+        .where(Message.conversation_id == conversation_id)
+        .order_by(Message.created_at.asc())
+    )
+    msgs = (await db.execute(msg_stmt)).scalars().all()
+    return [
+        {
+            "id": str(m.id),
+            "role": m.role,
+            "content": m.content,
+            "created_at": m.created_at.isoformat(),
+        }
+        for m in msgs
+    ]
+
+
 # ---------------------------------------------------------------------------
 # Medical Reports Router
 # ---------------------------------------------------------------------------
