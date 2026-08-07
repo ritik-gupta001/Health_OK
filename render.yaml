@@ -62,13 +62,14 @@ services:
         fromService:
           type: web
           name: healthok-backend
-          property: url
+          property: host
 
   # ── Redis Cache Instance ──────────────────────────────────
   - type: redis
     name: healthok-redis
     region: oregon
     plan: free
+    ipAllowList: []
 
 databases:
   # ── PostgreSQL Database ────────────────────────────────────
